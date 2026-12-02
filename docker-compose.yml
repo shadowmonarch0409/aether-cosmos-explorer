@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aether
+      POSTGRES_PASSWORD: aether_pass
+      POSTGRES_DB: aether_cosmos
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: postgresql+asyncpg://aether:aether_pass@postgres:5432/aether_cosmos
+      LLM_BASE_URL: https://inference.dahl.global/v1
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: deepseek-ai/DeepSeek-V4-Flash-0731
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
